@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f6fb" id="meta-theme-color" />
+  <meta name="description" content="ПДР України 2026 — професійний тренажер категорії B для підготовки до теоретичного іспиту ГСЦ МВС: симулятор іспиту (20 питань / 20 хв), 250 питань по 12 темах, атлас 100 знаків ДСТУ 4100:2021, тренажер регулювальника, картки SM-2 та план на 60 днів." />
+  <title>ПДР України 2026 — Тренажер іспиту ГСЦ МВС (Категорія B)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#pdr-main">Перейти до тренажера ПДР</a>
+
+  <div class="app-shell">
+    <!-- ==================== LEFT NAVIGATION RAIL ==================== -->
+    <aside class="pdr-sidebar" aria-label="Навігація та готовність до іспиту">
+      <div class="brand-box">
+        <div class="brand-sign" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="40" height="40" rx="11" fill="#1d4ed8" />
+            <rect x="2" y="2" width="40" height="40" rx="11" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <path d="M22 9.5L34.5 31.5H9.5L22 9.5Z" fill="#ffffff" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" />
+            <text x="22" y="27.8" text-anchor="middle" fill="#0f172a" font-family="Manrope, sans-serif" font-weight="800" font-size="11.5">Н</text>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <strong class="brand-title">ПДР України 2026</strong>
+          <span class="brand-sub">Категорія B · ГСЦ МВС</span>
+        </div>
+      </div>
+
+      <!-- Readiness Meter with Circular Ring -->
+      <section class="readiness-card" aria-label="Готовність до іспиту МВС">
+        <div class="readiness-body">
+          <div class="readiness-ring-wrap" aria-hidden="true">
+            <svg viewBox="0 0 56 56" class="readiness-ring-svg">
+              <circle cx="28" cy="28" r="22" class="ring-track" />
+              <circle cx="28" cy="28" r="22" class="ring-fill" id="sidebar-readiness-ring" stroke-dasharray="138.23" stroke-dashoffset="138.23" />
+            </svg>
+            <strong class="readiness-pct" id="sidebar-readiness">0%</strong>
+          </div>
+          <div class="readiness-info">
+            <span class="readiness-label">Готовність до МВС</span>
+            <p class="readiness-meta" id="sidebar-readiness-note">Ціль: скласти іспит 18+/20 мінімум 5 разів поспіль</p>
+          </div>
+        </div>
+        <div class="bar-track bar-compact"><div class="bar-fill" id="sidebar-readiness-bar"></div></div>
+      </section>
+
+      <!-- Daily Goal (25 answers/day = 60 days to pass!) -->
+      <section class="daily-goal-card" aria-label="Денна ціль підготовки">
+        <div class="readiness-top">
+          <span class="readiness-label">Ціль на сьогодні</span>
+          <strong class="daily-goal-num" id="daily-goal-label">0 / 25</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-blue" id="daily-goal-bar"></div></div>
+      </section>
+
+      <!-- Focus Timer Slot (shared cleanly with mobile Focus sheet) -->
+      <div id="pomo-desktop-slot">
+      <!-- Focus Timer (25/5 Smart Activity-Aware Pomodoro — starts on click, auto-pauses after 30s idle) -->
+      <section class="pomo-mini" id="pomo-card" aria-label="Таймер фокусу 25 хвилин">
+        <div class="pomo-header">
+          <div class="pomo-seg" role="group" aria-label="Режим таймера">
+            <button type="button" class="pomo-seg-btn active" id="pomo-tab-focus" data-pomo-mode="focus">Фокус 25</button>
+            <button type="button" class="pomo-seg-btn" id="pomo-tab-break" data-pomo-mode="break">Пауза 5</button>
+          </div>
+          <span class="pomo-today-chip" title="Чистий активний час фокусу за сьогодні">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            <span id="pomo-today-label">0 хв</span>
+          </span>
+        </div>
+
+        <div class="pomo-body">
+          <div class="pomo-readout">
+            <strong class="pomo-clock" id="pomo-time-display">25:00</strong>
+            <span class="pomo-status-pill" id="pomo-status-pill">
+              <span class="pomo-dot" id="pomo-status-dot" aria-hidden="true"></span>
+              <span id="pomo-status-text">Готовий до старту</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pomo-activity-row" title="Шкала активності: авто-пауза через 30 секунд без руху">
+          <div class="pomo-activity-track"><div class="pomo-activity-fill" id="pomo-idle-bar"></div></div>
+          <span class="pomo-activity-tag" id="pomo-idle-tag">30 с</span>
+        </div>
+
+        <div class="pomo-actions">
+          <button type="button" class="pomo-main-btn primary" id="pomo-toggle-btn">
+            <span class="pomo-btn-ico" id="pomo-toggle-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+            </span>
+            <span id="pomo-toggle-label">Старт</span>
+          </button>
+          <button type="button" class="pomo-icon-btn" id="pomo-reset-btn" aria-label="Скинути таймер" title="Скинути таймер">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </section>
+      </div>
+
+      <!-- 6 Main Studios (Clean Uniform SVG Line Icons) -->
+      <nav class="rail-nav" role="tablist" aria-label="Розділи підготовки ПДР">
+        <button type="button" class="rail-btn active" role="tab" aria-selected="true" data-tab="exam">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="rail-txt">Іспит МВС</span>
+          <span class="rail-badge badge-blue" id="badge-exams">0 складено</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" aria-selected="false" data-tab="topics">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span class="rail-txt">Тести по темах</span>
+          <span class="rail-badge" id="badge-topics">0/350</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" aria-selected="false" data-tab="signs">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </span>
+          <span class="rail-txt">Знаки України</span>
+          <span class="rail-badge" id="badge-signs">100</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" aria-selected="false" data-tab="controller">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="5"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg>
+          </span>
+          <span class="rail-txt">Регулювальник</span>
+          <span class="rail-badge" id="badge-controller">0/12</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" aria-selected="false" data-tab="memory">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg>
+          </span>
+          <span class="rail-txt">Картки + Цифри</span>
+          <span class="rail-badge badge-amber" id="badge-srs">36</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" aria-selected="false" data-tab="plan">
+          <span class="rail-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span class="rail-txt">План на 2 місяці</span>
+          <span class="rail-badge" id="badge-plan">0/8</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button type="button" class="foot-btn theme-btn" id="theme-toggle-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span id="theme-toggle-label">Нічний режим (Темна)</span>
+        </button>
+        <div class="foot-row">
+          <button type="button" class="foot-btn sm" id="export-btn">Бекап</button>
+          <label class="foot-btn sm file-lbl">
+            Імпорт
+            <input type="file" id="import-input" accept="application/json" hidden />
+          </label>
+          <button type="button" class="foot-btn sm danger" id="reset-btn">Скинути</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MOBILE TOP BAR ==================== -->
+    <header class="mobile-bar">
+      <div class="mobile-brand">
+        <span class="mobile-n-badge" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="44" height="44" rx="11" fill="#1d4ed8"/>
+            <path d="M22 7.5L36.5 33.5H7.5L22 7.5Z" fill="#ffffff" stroke="#dc2626" stroke-width="3.4" stroke-linejoin="round"/>
+            <text x="22" y="29.8" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#0f172a">Н</text>
+          </svg>
+        </span>
+        <div class="mobile-brand-meta">
+          <strong>ПДР України 2026</strong>
+          <small>Категорія B · МВС</small>
+        </div>
+      </div>
+      <div class="mobile-actions">
+        <button type="button" class="mobile-focus-pill" id="mobile-focus-btn" aria-label="Відкрити таймер Фокусу" title="Таймер фокусу">
+          <span class="pomo-dot" id="mobile-focus-dot" aria-hidden="true"></span>
+          <span id="mobile-focus-time">25:00</span>
+        </button>
+        <span class="mobile-ready-pill" id="mobile-ready-pill">0% МВС</span>
+        <button type="button" class="mobile-icon-btn" id="mobile-theme-btn" aria-label="Змінити тему" title="Змінити тему">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="pdr-main" class="pdr-main">
+      <!-- Top Portal Bar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <span class="ua-license-pill">
+            <span class="ua-flag-dot" aria-hidden="true"></span>
+            UA · Категорія B
+          </span>
+          <span class="portal-law-meta">Чинна редакція ПДР · Постанова КМУ №1306 · ДСТУ 4100:2021</span>
+        </div>
+        <div class="portal-topbar-right">
+          <a class="portal-ext-pill" href="https://pdr.infotech.gov.ua/" target="_blank" rel="noopener noreferrer">
+            База ГСЦ МВС
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <!-- Top Stats Strip (Structured Icon KPI Cards) -->
+      <section class="kpi-strip" aria-label="Щоденна статистика">
+        <div class="kpi-box kpi-amber">
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </div>
+          <div class="kpi-text">
+            <span class="kpi-lbl">Серія навчання</span>
+            <strong id="kpi-streak">0 дн.</strong>
+          </div>
+        </div>
+        <div class="kpi-box kpi-green">
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="kpi-text">
+            <span class="kpi-lbl">Складено іспитів МВС</span>
+            <strong id="kpi-exams">0</strong>
+          </div>
+        </div>
+        <button type="button" class="kpi-box kpi-blue kpi-clickable" data-jump="topics">
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="kpi-text">
+            <span class="kpi-lbl">Опановано питань</span>
+            <strong id="kpi-mastered">0 / 350</strong>
+          </div>
+        </button>
+        <button type="button" class="kpi-box kpi-warn kpi-clickable" id="kpi-mistakes-card">
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="kpi-text">
+            <span class="kpi-lbl">Відкриті помилки</span>
+            <strong id="kpi-mistakes">0</strong>
+          </div>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 1: OFFICIAL MVS EXAM SIMULATOR ==================== -->
+      <section class="studio-panel active" id="panel-exam" role="tabpanel" aria-label="Симулятор іспиту ГСЦ МВС">
+        <!-- Exam Intro / Dashboard -->
+        <div id="exam-lobby">
+          <div class="hero-card">
+            <div class="hero-copy">
+              <span class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Офіційний формат ГСЦ МВС · Категорія B
+              </span>
+              <h1>Симулятор теоретичного іспиту ПДР</h1>
+              <p class="lead">
+                Перевір свою готовність за реальним регламентом сервісного центру МВС. Після кожної відповіді або завершення білета отримуй точне посилання на пункт ПДР України.
+              </p>
+
+              <div class="exam-specs-strip" aria-label="Параметри іспиту МВС">
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <span><strong>20</strong> питань</span>
+                </div>
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span><strong>20</strong> хвилин</span>
+                </div>
+                <div class="spec-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span>Макс. <strong>2</strong> помилки</span>
+                </div>
+              </div>
+
+              <div class="exam-mode-opts">
+                <label class="mode-toggle">
+                  <input type="checkbox" id="exam-strict-mode" checked />
+                  <span>Суворий режим МВС (автоматичний стоп на 3-й помилці)</span>
+                </label>
+              </div>
+
+              <div class="hero-btns">
+                <button type="button" class="btn btn-blue btn-lg" id="start-exam-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  Розпочати іспит МВС (20 питань)
+                </button>
+                <button type="button" class="btn btn-green btn-lg" id="start-smart-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                  Розумне тренування (15)
+                </button>
+              </div>
+            </div>
+
+            <div class="mvs-rules-box">
+              <div class="mvs-rules-head">
+                <h3>Структура білета МВС</h3>
+                <span class="mvs-pass-badge">Поріг: 18/20</span>
+              </div>
+              <ul class="mvs-dist-list">
+                <li>
+                  <div class="dist-top">
+                    <span class="dist-name">Загальні ПДР, знаки, перехрестя</span>
+                    <span class="dist-cnt">10 питань</span>
+                  </div>
+                  <div class="dist-bar"><span class="dist-fill df-blue" style="width:50%"></span></div>
+                </li>
+                <li>
+                  <div class="dist-top">
+                    <span class="dist-name">Основи безпеки дорожнього руху</span>
+                    <span class="dist-cnt">4 питання</span>
+                  </div>
+                  <div class="dist-bar"><span class="dist-fill df-cyan" style="width:20%"></span></div>
+                </li>
+                <li>
+                  <div class="dist-top">
+                    <span class="dist-name">Будова та техстан авто (кат. B)</span>
+                    <span class="dist-cnt">4 питання</span>
+                  </div>
+                  <div class="dist-bar"><span class="dist-fill df-amber" style="width:20%"></span></div>
+                </li>
+                <li>
+                  <div class="dist-top">
+                    <span class="dist-name">Домедична допомога при ДТП</span>
+                    <span class="dist-cnt">2 питання</span>
+                  </div>
+                  <div class="dist-bar"><span class="dist-fill df-red" style="width:10%"></span></div>
+                </li>
+              </ul>
+              <div class="mvs-rules-foot">
+                <span>Клавіші під час тесту:</span>
+                <span><kbd>1</kbd>–<kbd>5</kbd> відповідь · <kbd>Enter</kbd> далі</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Study Modes Grid (Professional Driving Academy Navigation) -->
+          <section class="quick-modes-grid" aria-label="Швидкі режими підготовки">
+            <button type="button" class="mode-tile" data-jump="topics">
+              <span class="mode-tile-ico mt-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="mode-tile-body">
+                <strong>Тести по 12 темах</strong>
+                <small>Коротка теорія + розбір кожного пункту ПДР</small>
+              </span>
+              <span class="mode-tile-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="mode-tile" id="quick-traps-btn">
+              <span class="mode-tile-ico mt-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <span class="mode-tile-body">
+                <strong>Пастки іспиту МВС</strong>
+                <small>Найпідступніші питання, де найчастіше помиляються</small>
+              </span>
+              <span class="mode-tile-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="mode-tile" data-jump="signs">
+              <span class="mode-tile-ico mt-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span class="mode-tile-body">
+                <strong>Атлас 100 знаків</strong>
+                <small>Усі 7 груп офіційних знаків + швидкий Бліц-квіз</small>
+              </span>
+              <span class="mode-tile-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="mode-tile" data-jump="controller">
+              <span class="mode-tile-ico mt-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="5"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg>
+              </span>
+              <span class="mode-tile-body">
+                <strong>Регулювальник</strong>
+                <small>12 реальних жестів поліції + схема згори</small>
+              </span>
+              <span class="mode-tile-arrow" aria-hidden="true">→</span>
+            </button>
+          </section>
+
+          <!-- Adaptive Next-Step Coach -->
+          <section class="card smart-coach-card" id="smart-coach-card" aria-label="Рекомендація на сьогодні">
+            <div class="smart-coach-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </div>
+            <div class="smart-coach-copy">
+              <span class="eyebrow eyebrow-green">Рекомендований крок на сьогодні</span>
+              <h2 id="smart-coach-title">Почни з короткої теорії та тестів Теми 1</h2>
+              <p class="muted-sm" id="smart-coach-desc">Відповідай на 25 питань щодня і повторюй картки SM-2 — за 60 днів вийдеш на впевнені 19–20/20.</p>
+            </div>
+            <div class="smart-coach-actions">
+              <button type="button" class="btn btn-blue" id="smart-coach-btn">Перейти до кроку →</button>
+              <a class="btn btn-outline" href="https://pdr.infotech.gov.ua/" target="_blank" rel="noopener noreferrer">Офіційний тренажер МВС ↗</a>
+            </div>
+          </section>
+
+          <section class="card recent-exams-card">
+            <div class="card-head">
+              <h2>Історія спроб іспиту</h2>
+              <span class="muted-sm" id="exam-best-label">Поки що без спроб</span>
+            </div>
+            <div id="exam-history-list" class="exam-history-list"></div>
+          </section>
+        </div>
+
+        <!-- Active Exam Session (TSC MVS Terminal Style) -->
+        <div id="exam-active" hidden>
+          <div class="exam-hud card">
+            <div class="exam-hud-left">
+              <span class="pill pill-blue" id="exam-q-counter">Питання 1 / 20</span>
+              <span class="pill" id="exam-block-tag">ПДР</span>
+            </div>
+            <div class="exam-hud-right">
+              <span class="exam-errors-pill" id="exam-err-pill">Помилок: 0 / 2</span>
+              <strong class="exam-timer" id="exam-timer">20:00</strong>
+              <button type="button" class="btn-xs danger" id="exam-abort-btn">Завершити</button>
+            </div>
+          </div>
+
+          <!-- 1..20 MVS Ticket Navigation Strip -->
+          <div class="ticket-nav" id="exam-ticket-nav" aria-label="Номери питань білета"></div>
+
+          <article class="card question-stage">
+            <h2 class="q-title" id="exam-question-text"></h2>
+            <div class="q-stage-grid" id="exam-stage-grid">
+              <div class="q-visual-wrap" id="exam-visual" hidden></div>
+              <div class="q-answers-col">
+                <div class="q-options" id="exam-options"></div>
+                <div class="q-explain" id="exam-explain" hidden>
+                  <strong id="exam-explain-head"></strong>
+                  <p id="exam-explain-text"></p>
+                  <span class="pdr-ref" id="exam-explain-ref"></span>
+                </div>
+              </div>
+            </div>
+            <div class="q-foot q-foot-center">
+              <button type="button" class="btn btn-outline" id="exam-skip-btn">Пропустити питання →</button>
+              <button type="button" class="btn btn-blue" id="exam-next-btn" hidden>Наступне питання →</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Exam Summary / Review -->
+        <div id="exam-result" class="card result-card" hidden>
+          <div class="result-banner" id="exam-result-banner"></div>
+          <div class="result-stats" id="exam-result-stats"></div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-blue" id="exam-retry-btn">Скласти новий білет МВС</button>
+            <button type="button" class="btn btn-outline" id="exam-review-mistakes-btn">Відпрацювати помилки</button>
+          </div>
+          <div class="result-breakdown" id="exam-result-breakdown"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TOPIC QUIZZES + MISTAKES + TRAPS ==================== -->
+      <section class="studio-panel" id="panel-topics" role="tabpanel" aria-label="Тести по темах ПДР" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">12 ключових розділів · 250 питань (формат і пастки ГСЦ МВС)</span>
+            <h1>Навчання по темах + Робота над помилками</h1>
+            <p class="lead">
+              Проходь по 1 темі за раз — кожне питання одразу пояснює конкретний пункт ПДР України. Усі помилки автоматично збираються в окрему чергу до повного виправлення.
+            </p>
+          </div>
+          <div class="quick-filter-row">
+            <button type="button" class="chip-btn active" data-topic-mode="all">Усі 12 тем</button>
+            <button type="button" class="chip-btn chip-smart" data-topic-mode="smart">Слабкі місця</button>
+            <button type="button" class="chip-btn" data-topic-mode="traps">Складні пастки МВС</button>
+            <button type="button" class="chip-btn chip-danger" data-topic-mode="mistakes">Мої помилки (<span id="topics-mistakes-cnt">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="topics-layout">
+          <div class="topic-list" id="topic-sidebar-list" aria-label="Список тем ПДР"></div>
+
+          <article class="card topic-quiz-card" id="topic-quiz-card">
+            <details class="tq-theory-box" id="tq-theory-box">
+              <summary>Коротка теорія теми — прочитай перед тестом (30 сек)</summary>
+              <ul id="tq-theory-list"></ul>
+            </details>
+
+            <div class="quiz-top-meta">
+              <div>
+                <span class="pill pill-blue" id="tq-topic-pill">Тема</span>
+                <span class="pill" id="tq-pdr-block">ПДР</span>
+              </div>
+              <span class="muted-sm mono-num" id="tq-progress">Питання 1 / 10</span>
+            </div>
+
+            <div class="q-visual-wrap" id="tq-visual" hidden></div>
+            <h2 class="q-title" id="tq-question">Оберіть тему ліворуч</h2>
+            <div class="q-options" id="tq-options"></div>
+
+            <div class="q-explain" id="tq-explain" hidden>
+              <strong id="tq-explain-head"></strong>
+              <p id="tq-explain-text"></p>
+              <span class="pdr-ref" id="tq-explain-ref"></span>
+            </div>
+
+            <div class="q-foot">
+              <button type="button" class="btn btn-outline" id="tq-prev-btn">← Назад</button>
+              <button type="button" class="btn btn-blue" id="tq-next-btn">Далі →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: UKRAINIAN ROAD SIGNS ATLAS + BLITZ QUIZ ==================== -->
+      <section class="studio-panel" id="panel-signs" role="tabpanel" aria-label="Атлас дорожніх знаків України" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">ДСТУ 4100:2021 · Усі 7 груп дорожніх знаків України</span>
+            <h1>Візуальний Атлас Знаків + Бліц-квіз</h1>
+            <p class="lead">
+              Вивчай 100 офіційних дорожніх знаків України з їхніми зонами дії, винятками та екзаменаційними пастками, а потім закріплюй у швидкому Бліц-квізі.
+            </p>
+          </div>
+          <div class="quick-filter-row">
+            <button type="button" class="btn btn-blue" id="signs-toggle-quiz-btn">Запустити Бліц-квіз по знаках</button>
+          </div>
+        </div>
+
+        <!-- Sign Blitz Quiz Container -->
+        <article class="card sign-quiz-card" id="sign-quiz-box" hidden>
+          <div class="quiz-top-meta">
+            <span class="pill pill-blue">Бліц-квіз на знаки ДСТУ 4100:2021</span>
+            <strong class="muted-sm mono-num" id="sign-quiz-score">Серія правильних: 0</strong>
+          </div>
+          <div class="sign-quiz-stage">
+            <div class="sign-quiz-svg" id="sign-quiz-svg"></div>
+            <div class="sign-quiz-right">
+              <h2 id="sign-quiz-prompt">Що означає цей дорожній знак?</h2>
+              <div class="q-options" id="sign-quiz-options"></div>
+              <div class="q-explain" id="sign-quiz-explain" hidden>
+                <strong id="sign-quiz-fb-head"></strong>
+                <p id="sign-quiz-fb-text"></p>
+              </div>
+              <div class="q-foot">
+                <button type="button" class="btn btn-blue" id="sign-quiz-next-btn" hidden>Наступний знак →</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Atlas Filters & Grid -->
+        <div id="signs-atlas-view">
+          <div class="sign-search-row">
+            <div class="search-field-wrap">
+              <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="sign-search-input" class="sign-search-input" placeholder="Пошук знака за номером або словом (наприклад: 3.25, стоянка, коло, 50)..." aria-label="Пошук дорожнього знака" />
+            </div>
+          </div>
+          <div class="sign-group-filters" id="sign-group-filters"></div>
+          <div class="signs-grid" id="signs-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: INTERACTIVE TRAFFIC CONTROLLER (РЕГУЛЮВАЛЬНИК) ==================== -->
+      <section class="studio-panel" id="panel-controller" role="tabpanel" aria-label="Тренажер регулювальника" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">ПДР Розділ 8 · п. 8.8 · Абсолютний пріоритет над світлофором і знаками</span>
+            <h1>Інтерактивний Тренажер Регулювальника</h1>
+            <p class="lead">
+              Регулювальник має лише <strong>3 жести</strong> — але на них помиляється половина новачків. Запам’ятай короткий вірш-ключ і відпрацюй усі 12 комбінацій для авто й трамвая.
+            </p>
+          </div>
+        </div>
+
+        <div class="rhyme-banner card">
+          <div class="rhyme-col">
+            <strong>1. «Руку звів він догори — зупинися і замри!»</strong>
+            <p>Стоять УСІ: автомобілі, трамваї й пішоходи з усіх боків.</p>
+          </div>
+          <div class="rhyme-col">
+            <strong>2. «Руки вбік або вниз — в груди й спину не сунь ніс!»</strong>
+            <p>З лівого/правого боку: авто — <b>прямо й направо</b>, трамвай — <b>лише прямо</b>. На груди й спину — СТОП.</p>
+          </div>
+          <div class="rhyme-col">
+            <strong>3. «Палка дивиться на вас — повертати вправо час! Палка вліво — їдь як королева!»</strong>
+            <p>Права рука вперед: у груди — <b>лише направо</b>; з лівого боку — <b>усі напрямки</b> (трамвай — лише наліво); правий бік і спина — СТОП!</p>
+          </div>
+        </div>
+
+        <article class="card controller-stage">
+          <div class="controller-visual-col">
+            <div class="controller-badge-row">
+              <span class="pill pill-blue" id="ctrl-scenario-num">Ситуація 1 / 12</span>
+              <span class="pill" id="ctrl-vehicle-badge">Легкове авто</span>
+            </div>
+            <div class="controller-svg-box" id="ctrl-svg-box"></div>
+            <p class="controller-caption" id="ctrl-caption"></p>
+          </div>
+
+          <div class="controller-quiz-col">
+            <h2 id="ctrl-question">Куди вам дозволено рухатися при цьому сигналі регулювальника?</h2>
+            <p class="muted-sm">Оберіть точну комбінацію дозволених напрямків:</p>
+            <div class="q-options" id="ctrl-options"></div>
+            <div class="q-explain" id="ctrl-explain" hidden>
+              <strong id="ctrl-fb-head"></strong>
+              <p id="ctrl-fb-text"></p>
+            </div>
+            <div class="q-foot">
+              <button type="button" class="btn btn-outline" id="ctrl-prev-btn">← Попередня</button>
+              <button type="button" class="btn btn-blue" id="ctrl-next-btn">Наступна ситуація →</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 5: SM-2 FLASHCARDS + GOLDEN NUMBERS CHEATSHEET ==================== -->
+      <section class="studio-panel" id="panel-memory" role="tabpanel" aria-label="Картки SM-2 і Шпаргалка цифр ПДР" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Алгоритм інтервального повторення SM-2 · Усі цифри ПДР</span>
+            <h1>Картки пам’яті та Золота Шпаргалка Цифр</h1>
+            <p class="lead">
+              36 найскладніших правил і цифр ПДР України у форматі карток SM-2 (<kbd>Пробіл</kbd> — перевернути, <kbd>1</kbd>–<kbd>4</kbd> — оцінити) плюс зведена таблиця всіх швидкостей, метрів, штрафів та змін 2024–2026.
+            </p>
+          </div>
+          <div class="srs-kpi-row">
+            <div class="srs-pill"><span>На сьогодні</span><strong id="srs-due-num">36</strong></div>
+            <div class="srs-pill"><span>У пам’яті</span><strong id="srs-mastered-num">0</strong></div>
+          </div>
+        </div>
+
+        <div class="srs-wrap">
+          <div class="srs-scene" id="srs-card-scene">
+            <div class="srs-card" id="srs-flip-card" tabindex="0" role="button" aria-label="Перевернути картку">
+              <div class="srs-face srs-front">
+                <div class="srs-face-top">
+                  <span class="pill pill-blue" id="srs-card-topic">Швидкість</span>
+                  <span class="muted-sm" id="srs-card-meta">Нова картка</span>
+                </div>
+                <h2 class="srs-q" id="srs-card-front">Завантаження...</h2>
+                <span class="muted-sm">Клікніть або натисніть <kbd>Пробіл</kbd>, щоб побачити правило</span>
+              </div>
+              <div class="srs-face srs-back">
+                <div class="srs-face-top">
+                  <span class="pill pill-green">Точна норма ПДР</span>
+                  <span class="muted-sm" id="srs-card-back-topic"></span>
+                </div>
+                <p class="srs-a" id="srs-card-back"></p>
+                <span class="muted-sm">Оцініть складність пригадування:</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card srs-done" id="srs-done-box" hidden>
+            <h2>Усі картки на сьогодні повторено!</h2>
+            <p>Алгоритм SM-2 запланував наступні інтервали. Ви можете пройти всю колоду ще раз для закріплення.</p>
+            <button type="button" class="btn btn-blue" id="srs-practice-all-btn">Потренувати всі 36 карток</button>
+          </div>
+
+          <div class="srs-rate-grid" id="srs-rating-bar">
+            <button type="button" class="rate-btn again" data-rate="1"><strong>1 · Знову</strong><small id="rate-hint-1">10 хв</small></button>
+            <button type="button" class="rate-btn hard" data-rate="2"><strong>2 · Важко</strong><small id="rate-hint-2">1 день</small></button>
+            <button type="button" class="rate-btn good" data-rate="3"><strong>3 · Добре</strong><small id="rate-hint-3">1 день</small></button>
+            <button type="button" class="rate-btn easy" data-rate="4"><strong>4 · Легко</strong><small id="rate-hint-4">4 дні</small></button>
+          </div>
+        </div>
+
+        <!-- Golden Numbers Cheatsheet -->
+        <section class="cheatsheet-grid" id="cheatsheet-grid" aria-label="Шпаргалка цифр ПДР України"></section>
+      </section>
+
+      <!-- ==================== TAB 6: 60-DAY (8-WEEK) ZERO-TO-MVS ROADMAP ==================== -->
+      <section class="studio-panel" id="panel-plan" role="tabpanel" aria-label="План підготовки за 2 місяці" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">З нуля до посвідчення водія · 8 тижнів (60 днів) · 35–45 хв щодня</span>
+            <h1>Покроковий план скласти іспит МВС за 2 місяці</h1>
+            <p class="lead">
+              Щоденні сфокусовані сесії по 40 хвилин дають у 3× краще запам’ятовування, ніж зубріння перед іспитом. Виконуйте по 1 тижню та відмічайте прогрес.
+            </p>
+          </div>
+          <strong class="plan-pill" id="plan-progress-pill">0 / 8 тижнів</strong>
+        </div>
+
+        <div class="plan-grid" id="plan-weeks-grid"></div>
+
+        <section class="card official-links-card">
+          <h2>Корисні офіційні ресурси перед самим іспитом у ТСЦ МВС</h2>
+          <p class="muted-sm">
+            Коли ви впевнено складаєте іспит тут на 18–20/20, за 2 тижні до походу в сервісний центр обов’язково додатково проганяйте офіційний банк питань МВС і звіряйтеся з чинним текстом постанови:
+          </p>
+          <div class="links-grid">
+            <a class="ext-link-card" href="https://pdr.infotech.gov.ua/" target="_blank" rel="noopener noreferrer">
+              <strong>Офіційний тренажер ГСЦ МВС (pdr.infotech.gov.ua)</strong>
+              <span>Безкоштовна повна база 1700+ офіційних питань і картинок із реального іспиту МВС</span>
+            </a>
+            <a class="ext-link-card" href="https://hsc.gov.ua/" target="_blank" rel="noopener noreferrer">
+              <strong>ГСЦ МВС України (hsc.gov.ua)</strong>
+              <span>Офіційний Е-Запис на іспит, вимоги, документи та актуальні зміни</span>
+            </a>
+            <a class="ext-link-card" href="https://zakon.rada.gov.ua/laws/show/1306-2001-%D0%BF" target="_blank" rel="noopener noreferrer">
+              <strong>Постанова КМУ №1306 (Верховна Рада)</strong>
+              <span>Офіційний текст чинних Правил дорожнього руху України з усіма змінами</span>
+            </a>
+            <a class="ext-link-card" href="https://green-way.com.ua/" target="_blank" rel="noopener noreferrer">
+              <strong>Green-Way / PDR Online</strong>
+              <span>Додаткові фото-ілюстрації та тематичні тренажери по всіх темах</span>
+            </a>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Dock (Crisp Uniform SVG Icons) -->
+  <nav class="mobile-dock" aria-label="Мобільна навігація ПДР">
+    <button type="button" class="dock-btn active" data-tab="exam">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <small>Іспит</small>
+    </button>
+    <button type="button" class="dock-btn" data-tab="topics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <small>Теми</small>
+    </button>
+    <button type="button" class="dock-btn" data-tab="signs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <small>Знаки</small>
+    </button>
+    <button type="button" class="dock-btn" data-tab="controller">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2" width="10" height="20" rx="5"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg>
+      <small>Регул.</small>
+    </button>
+    <button type="button" class="dock-btn" data-tab="memory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg>
+      <small>Цифри</small>
+    </button>
+    <button type="button" class="dock-btn" data-tab="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <small>План</small>
+    </button>
+  </nav>
+
+  <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+
+  <!-- Mobile Focus Timer Bottom Sheet -->
+  <div class="mobile-focus-sheet" id="mobile-focus-sheet" hidden role="dialog" aria-modal="true" aria-label="Таймер фокусу">
+    <div class="mobile-focus-dialog">
+      <div class="mobile-focus-head">
+        <strong>Таймер фокусу</strong>
+        <button type="button" class="mobile-icon-btn" id="mobile-focus-close" aria-label="Закрити">✕</button>
+      </div>
+      <div id="pomo-sheet-slot"></div>
+    </div>
+  </div>
+
+  <!-- Zoom Lightbox for Road Diagrams -->
+  <div class="visual-lightbox" id="visual-lightbox" hidden role="dialog" aria-modal="true" aria-label="Збільшена дорожня схема">
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Закрити">✕</button>
+      <div class="lightbox-content" id="lightbox-content"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script defer src="js/visuals.js"></script>
+  <script defer src="js/extra-signs.js"></script>
+  <script defer src="js/scenes.js"></script>
+  <script defer src="js/questions-part1.js"></script>
+  <script defer src="js/questions-part2.js"></script>
+  <script defer src="js/questions-part3.js"></script>
+  <script defer src="js/questions-part4.js"></script>
+  <script defer src="js/study-data.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
